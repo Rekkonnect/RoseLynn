@@ -21,4 +21,43 @@ public static class IAssemblyOrModuleSymbolExtensions
             _ => null,
         };
     }
+
+    /// <summary>Enumerates the named namespaces defined in an assembly or module, excluding the global namespace.</summary>
+    /// <returns>An empty sequence for other symbols or <see langword="null"/>.</returns>
+    public static IEnumerable<INamespaceSymbol> AllDefinedNamespaces(this ISymbol? symbol)
+    {
+        if (symbol.GetGlobalNamespace() is not { } root)
+            yield break;
+
+        foreach (var child in Descendants(root))
+            yield return child;
+
+        static IEnumerable<INamespaceSymbol> Descendants(INamespaceSymbol parent)
+        {
+            foreach (var child in parent.GetNamespaceMembers())
+            {
+                yield return child;
+                foreach (var descendant in Descendants(child))
+                    yield return descendant;
+            }
+        }
+    }
+
+    /// <summary>Enumerates types defined in an assembly or module, including global and nested types.</summary>
+    /// <returns>An empty sequence for other symbols or <see langword="null"/>.</returns>
+    public static IEnumerable<ITypeSymbol> AllDefinedTypes(this ISymbol? symbol)
+    {
+        if (symbol.GetGlobalNamespace() is not { } root)
+            yield break;
+
+        foreach (var type in root.GetAllContainedTypes().SelectMany(TypesIncludingSelf))
+            yield return type;
+
+        static IEnumerable<INamedTypeSymbol> TypesIncludingSelf(INamedTypeSymbol type)
+        {
+            yield return type;
+            foreach (var nested in type.GetTypeMembers().SelectMany(TypesIncludingSelf))
+                yield return nested;
+        }
+    }
 }
