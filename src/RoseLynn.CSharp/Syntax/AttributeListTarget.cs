@@ -36,6 +36,11 @@ public enum AttributeListTarget
     Type,
     /// <summary>Represents the <see langword="typevar"/> target.</summary>
     TypeVar,
+    /// <summary>
+    /// Represents a user-defined target identifier. The original spelling is available
+    /// from the attribute list's <c>Target.Identifier</c> token.
+    /// </summary>
+    Custom,
 }
 
 /// <summary>Provides extension methods for the <seealso cref="AttributeListTarget"/> enum.</summary>
@@ -50,7 +55,7 @@ public static class AttributeListTargetExtensions
     }
     /// <summary>Gets the <seealso cref="AttributeListTarget"/> represented by the provided <seealso cref="SyntaxKind"/>.</summary>
     /// <param name="syntaxKind">The <see cref="SyntaxKind"/> representing an <seealso cref="AttributeListTarget"/>.</param>
-    /// <returns>The appropriate <seealso cref="AttributeListTarget"/> if <paramref name="syntaxKind"/> is a valid attribute target keyword, otherwise <seealso cref="AttributeListTarget.Default"/>.</returns>
+    /// <returns>The appropriate <seealso cref="AttributeListTarget"/> for a target keyword or identifier, otherwise <seealso cref="AttributeListTarget.Default"/>.</returns>
     public static AttributeListTarget GetAttributeListTarget(this SyntaxKind syntaxKind)
     {
         return AttributeListTargetCache.SyntaxKindInterlinks.ValueOrDefault(syntaxKind);
@@ -69,7 +74,9 @@ public static class AttributeListTargetExtensions
                 if (targetValue <= AttributeListTarget.Default)
                     continue;
 
-                var syntaxKindValue = EnumHelpers.Parse<SyntaxKind>($"{targetValue}Keyword");
+                var syntaxKindValue = targetValue == AttributeListTarget.Custom
+                    ? SyntaxKind.IdentifierToken
+                    : EnumHelpers.Parse<SyntaxKind>($"{targetValue}Keyword");
                 SyntaxKindInterlinks.Add(targetValue, syntaxKindValue);
             }
         }

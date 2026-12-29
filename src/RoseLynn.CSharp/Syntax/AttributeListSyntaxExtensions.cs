@@ -55,7 +55,7 @@ public static class AttributeListSyntaxExtensions
         if (attributeList.HasTarget(target))
             return true;
 
-        if (attributeList is null)
+        if (attributeList is null || attributeList.Target is not null)
             return false;
 
         return ResolveAttributeListTarget(attributeList) == target;
